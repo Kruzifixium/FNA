@@ -25,9 +25,24 @@ namespace Microsoft.Xna.Framework.Content
 			ContentReader input,
 			VertexBuffer existingInstance
 		) {
-			VertexDeclaration declaration = input.ReadRawObject<VertexDeclaration>();
-			int vertexCount = (int) input.ReadUInt32();
-			byte[] data = input.ReadBytes(vertexCount * declaration.VertexStride);
+			VertexDeclaration declaration;
+			int vertexCount;
+			byte[] data;
+			if (input.version < 5)
+			{
+				declaration = input.legacyVertexDeclaration ?? throw new ContentLoadException("Legacy XNA model vertex declaration was not provided");
+				int dataSize = input.ReadInt32();
+				if (dataSize <= 0 || dataSize % declaration.VertexStride != 0)
+					throw new ContentLoadException("Invalid legacy XNA model vertex buffer size");
+				vertexCount = dataSize / declaration.VertexStride;
+				data = input.ReadBytes(dataSize);
+			}
+			else
+			{
+				declaration = input.ReadRawObject<VertexDeclaration>();
+				vertexCount = (int) input.ReadUInt32();
+				data = input.ReadBytes(vertexCount * declaration.VertexStride);
+			}
 
 			VertexBuffer buffer = new VertexBuffer(
 				input.ContentManager.GetGraphicsDevice(),

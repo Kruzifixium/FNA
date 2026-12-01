@@ -14,6 +14,7 @@
 #region Using Statements
 using System;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework.Graphics;
 using System.IO;
 #endregion
 
@@ -56,6 +57,7 @@ namespace Microsoft.Xna.Framework.Content
 		#region Internal Variables
 
 		internal int version;
+		internal VertexDeclaration legacyVertexDeclaration;
 		internal char platform;
 
 		#endregion
